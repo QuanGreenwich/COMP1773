@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Analytics - Stoc-Savvy</title>
+    <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+        body { font-family: 'Roboto', sans-serif; background: #FAFAFA; width: 390px; height: 844px; margin: 0 auto; color: #264653; }
+        .status-bar { height: 44px; background: white; display: flex; align-items: center; justify-content: space-between; padding: 0 20px; font-size: 15px; font-weight: 600; }
+        .header { background: white; padding: 16px 20px; box-shadow: 0 2px 8px rgba(0,0,0,0.05); }
+        .header h1 { font-size: 24px; font-weight: 700; color: #264653; margin-bottom: 8px; }
+        .header .subtitle { font-size: 14px; color: #6B7280; }
+        .period-selector { display: flex; gap: 8px; margin-top: 16px; }
+        .period-btn { padding: 8px 16px; background: white; border: 2px solid rgba(38,70,83,0.2); border-radius: 20px; font-size: 13px; font-weight: 600; cursor: pointer; color: #264653; }
+        .period-btn.active { background: #2A9D8F; color: white; border-color: #2A9D8F; }
+        .content { height: calc(844px - 44px - 130px - 70px); overflow-y: auto; padding: 20px; }
+        .section-title { font-size: 18px; font-weight: 700; color: #264653; margin-bottom: 12px; }
+        .chart-card { background: white; border-radius: 16px; padding: 20px; margin-bottom: 20px; box-shadow: 0 2px 8px rgba(0,0,0,0.05); }
+        .chart-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; }
+        .chart-title { font-size: 16px; font-weight: 700; color: #264653; }
+        .chart-value { font-size: 28px; font-weight: 700; color: #2A9D8F; }
+        .chart-trend { font-size: 12px; color: #2A9D8F; margin-top: 4px; }
+        .bar-chart { display: flex; align-items: flex-end; gap: 8px; height: 150px; }
+        .bar { flex: 1; background: linear-gradient(180deg, #2A9D8F 0%, #238276 100%); border-radius: 8px 8px 0 0; position: relative; display: flex; flex-direction: column; justify-content: flex-end; align-items: center; padding-bottom: 8px; }
+        .bar-value { font-size: 11px; font-weight: 700; color: white; margin-bottom: 4px; }
+        .bar-label { font-size: 10px; color: #6B7280; margin-top: 8px; text-align: center; }
+        .pie-chart { width: 180px; height: 180px; margin: 0 auto 20px; background: conic-gradient(#2A9D8F 0% 45%, #E9C46A 45% 75%, #E76F51 75% 90%, #6B7280 90% 100%); border-radius: 50%; position: relative; }
+        .pie-center { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); width: 120px; height: 120px; background: white; border-radius: 50%; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+        .pie-total { font-size: 32px; font-weight: 700; color: #264653; }
+        .pie-label { font-size: 12px; color: #6B7280; }
+        .legend { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; }
+        .legend-item { display: flex; align-items: center; gap: 8px; }
+        .legend-color { width: 12px; height: 12px; border-radius: 3px; }
+        .legend-text { font-size: 13px; color: #264653; }
+        .legend-value { font-size: 13px; font-weight: 700; color: #264653; margin-left: auto; }
+        .stat-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; }
+        .stat-card { background: white; border-radius: 12px; padding: 16px; box-shadow: 0 2px 8px rgba(0,0,0,0.05); }
+        .stat-label { font-size: 13px; color: #6B7280; margin-bottom: 8px; }
+        .stat-value { font-size: 24px; font-weight: 700; color: #264653; }
+        .stat-change { font-size: 12px; color: #2A9D8F; margin-top: 4px; }
+        .stat-change.negative { color: #E76F51; }
+        .bottom-nav { position: fixed; bottom: 0; left: 50%; transform: translateX(-50%); width: 390px; background: white; box-shadow: 0 -2px 16px rgba(0,0,0,0.08); padding: 8px 0 20px; }
+        .nav-content { display: flex; justify-content: space-around; }
+        .nav-item { display: flex; flex-direction: column; align-items: center; gap: 4px; color: #6B7280; padding: 8px 16px; border-radius: 12px; cursor: pointer; border: none; background: none; }
+        .nav-item.active { color: #2A9D8F; background: rgba(42,157,143,0.1); }
+        .nav-icon { font-size: 24px; }
+        .nav-label { font-size: 11px; font-weight: 600; }
+    </style>
+</head>
+<body>
+    <div class="status-bar"><div id="time">9:41</div><div>📶 📡 🔋</div></div>
+    <div class="header">
+        <h1>Analytics</h1>
+        <div class="subtitle">Track your waste reduction progress</div>
+        <div class="period-selector">
+            <button class="period-btn" onclick="setPeriod('day')">Today</button>
+            <button class="period-btn active" onclick="setPeriod('week')">This Week</button>
+            <button class="period-btn" onclick="setPeriod('month')">This Month</button>
+            <button class="period-btn" onclick="setPeriod('year')">This Year</button>
+        </div>
+    </div>
+    <div class="content">
+        <!-- Waste Savings -->
+        <div class="chart-card">
+            <div class="chart-header">
+                <div>
+                    <div class="chart-title">Total Waste Saved</div>
+                    <div class="chart-value">£245</div>
+                    <div class="chart-trend">↑ 12% vs last week</div>
+                </div>
+            </div>
+            <div class="bar-chart">
+                <div style="flex-direction: column; display: flex; align-items: center; flex: 1;">
+                    <div class="bar" style="height: 60%;"><span class="bar-value">£30</span></div>
+                    <div class="bar-label">Mon</div>
+                </div>
+                <div style="flex-direction: column; display: flex; align-items: center; flex: 1;">
+                    <div class="bar" style="height: 80%;"><span class="bar-value">£42</span></div>
+                    <div class="bar-label">Tue</div>
+                </div>
+                <div style="flex-direction: column; display: flex; align-items: center; flex: 1;">
+                    <div class="bar" style="height: 45%;"><span class="bar-value">£28</span></div>
+                    <div class="bar-label">Wed</div>
+                </div>
+                <div style="flex-direction: column; display: flex; align-items: center; flex: 1;">
+                    <div class="bar" style="height: 70%;"><span class="bar-value">£38</span></div>
+                    <div class="bar-label">Thu</div>
+                </div>
+                <div style="flex-direction: column; display: flex; align-items: center; flex: 1;">
+                    <div class="bar" style="height: 55%;"><span class="bar-value">£32</span></div>
+                    <div class="bar-label">Fri</div>
+                </div>
+                <div style="flex-direction: column; display: flex; align-items: center; flex: 1;">
+                    <div class="bar" style="height: 90%;"><span class="bar-value">£48</span></div>
+                    <div class="bar-label">Sat</div>
+                </div>
+                <div style="flex-direction: column; display: flex; align-items: center; flex: 1;">
+                    <div class="bar" style="height: 50%;"><span class="bar-value">£27</span></div>
+                    <div class="bar-label">Sun</div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Waste Breakdown -->
+        <div class="chart-card">
+            <div class="chart-title" style="margin-bottom: 20px;">Waste by Category</div>
+            <div class="pie-chart">
+                <div class="pie-center">
+                    <div class="pie-total">£85</div>
+                    <div class="pie-label">Total</div>
+                </div>
+            </div>
+            <div class="legend">
+                <div class="legend-item">
+                    <div class="legend-color" style="background: #2A9D8F;"></div>
+                    <div class="legend-text">Fresh</div>
+                    <div class="legend-value">45%</div>
+                </div>
+                <div class="legend-item">
+                    <div class="legend-color" style="background: #E9C46A;"></div>
+                    <div class="legend-text">Dairy</div>
+                    <div class="legend-value">30%</div>
+                </div>
+                <div class="legend-item">
+                    <div class="legend-color" style="background: #E76F51;"></div>
+                    <div class="legend-text">Meat</div>
+                    <div class="legend-value">15%</div>
+                </div>
+                <div class="legend-item">
+                    <div class="legend-color" style="background: #6B7280;"></div>
+                    <div class="legend-text">Other</div>
+                    <div class="legend-value">10%</div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Quick Stats -->
+        <div class="section-title">Key Metrics</div>
+        <div class="stat-grid">
+            <div class="stat-card">
+                <div class="stat-label">Items Saved</div>
+                <div class="stat-value">68</div>
+                <div class="stat-change">↑ 15% improvement</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-label">Waste Logs</div>
+                <div class="stat-value">15</div>
+                <div class="stat-change">↓ 25% reduction</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-label">CO₂ Saved</div>
+                <div class="stat-value">42kg</div>
+                <div class="stat-change">↑ Environmental impact</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-label">Efficiency</div>
+                <div class="stat-value">87%</div>
+                <div class="stat-change">↑ 8% vs last week</div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="bottom-nav">
+        <div class="nav-content">
+            <button class="nav-item" onclick="window.location.href='home.html'">
+                <div class="nav-icon">🏠</div>
+                <div class="nav-label">Home</div>
+            </button>
+            <button class="nav-item" onclick="window.location.href='inventory.html'">
+                <div class="nav-icon">📦</div>
+                <div class="nav-label">Inventory</div>
+            </button>
+            <button class="nav-item active">
+                <div class="nav-icon">📊</div>
+                <div class="nav-label">Analytics</div>
+            </button>
+            <button class="nav-item" onclick="window.location.href='settings.html'">
+                <div class="nav-icon">⚙️</div>
+                <div class="nav-label">Settings</div>
+            </button>
+        </div>
+    </div>
+    
+    <script>
+        function updateTime() {
+            const now = new Date();
+            document.getElementById('time').textContent = now.getHours().toString().padStart(2,'0') + ':' + now.getMinutes().toString().padStart(2,'0');
+        }
+        updateTime();
+        
+        function setPeriod(period) {
+            document.querySelectorAll('.period-btn').forEach(b => b.classList.remove('active'));
+            event.target.classList.add('active');
+            if (window.navigator.vibrate) window.navigator.vibrate(10);
+        }
+    </script>
+</body>
+</html>

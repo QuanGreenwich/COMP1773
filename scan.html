@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Scan Item - Stoc-Savvy</title>
+    <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+        body { font-family: 'Roboto', sans-serif; background: #FAFAFA; width: 390px; height: 844px; margin: 0 auto; color: #264653; }
+        .status-bar { height: 44px; background: white; display: flex; align-items: center; justify-content: space-between; padding: 0 20px; font-size: 15px; font-weight: 600; }
+        .header { background: white; padding: 16px 20px; box-shadow: 0 2px 8px rgba(0,0,0,0.05); display: flex; align-items: center; gap: 16px; }
+        .back-btn { font-size: 24px; cursor: pointer; }
+        .header h1 { font-size: 20px; font-weight: 700; color: #264653; }
+        .content { padding: 20px; height: calc(844px - 44px - 70px); overflow-y: auto; }
+        .scanner-container { background: white; border-radius: 20px; padding: 40px 20px; text-align: center; margin-bottom: 24px; box-shadow: 0 2px 8px rgba(0,0,0,0.05); }
+        .camera-frame { width: 280px; height: 280px; margin: 0 auto 24px; background: linear-gradient(135deg, #2A9D8F 0%, #238276 100%); border-radius: 20px; display: flex; align-items: center; justify-content: center; font-size: 80px; position: relative; overflow: hidden; }
+        .scan-line { position: absolute; width: 100%; height: 2px; background: #E9C46A; animation: scan 2s linear infinite; box-shadow: 0 0 20px #E9C46A; }
+        @keyframes scan { 0%, 100% { top: 20px; } 50% { top: 260px; } }
+        .scan-instruction { font-size: 18px; font-weight: 600; color: #264653; margin-bottom: 8px; }
+        .scan-hint { font-size: 14px; color: #6B7280; }
+        .btn-primary { width: 100%; padding: 16px; background: linear-gradient(135deg, #2A9D8F 0%, #238276 100%); color: white; border: none; border-radius: 12px; font-size: 16px; font-weight: 600; cursor: pointer; margin-bottom: 12px; }
+        .btn-secondary { width: 100%; padding: 16px; background: white; color: #2A9D8F; border: 2px solid #2A9D8F; border-radius: 12px; font-size: 16px; font-weight: 600; cursor: pointer; }
+        .recent-scans { margin-top: 24px; }
+        .section-title { font-size: 16px; font-weight: 700; color: #264653; margin-bottom: 12px; }
+        .scan-item { background: white; border-radius: 12px; padding: 16px; margin-bottom: 12px; display: flex; align-items: center; gap: 12px; box-shadow: 0 1px 4px rgba(0,0,0,0.05); }
+        .scan-icon { width: 48px; height: 48px; background: rgba(42,157,143,0.1); border-radius: 12px; display: flex; align-items: center; justify-content: center; font-size: 24px; }
+        .scan-info { flex: 1; }
+        .scan-name { font-weight: 600; color: #264653; font-size: 14px; }
+        .scan-time { font-size: 12px; color: #6B7280; }
+        .modal { display: none; position: fixed; top: 0; left: 50%; transform: translateX(-50%); width: 390px; height: 844px; background: rgba(0,0,0,0.8); z-index: 1000; align-items: center; justify-content: center; }
+        .modal-content { background: white; border-radius: 20px; padding: 32px 24px; width: 320px; text-align: center; }
+        .modal-icon { font-size: 64px; margin-bottom: 16px; }
+        .modal-title { font-size: 20px; font-weight: 700; color: #264653; margin-bottom: 8px; }
+        .modal-text { font-size: 14px; color: #6B7280; margin-bottom: 24px; }
+        .form-group { margin-bottom: 16px; text-align: left; }
+        .form-group label { display: block; font-weight: 600; color: #264653; font-size: 14px; margin-bottom: 8px; }
+        .form-group input, .form-group select { width: 100%; padding: 12px; border: 1px solid rgba(38,70,83,0.2); border-radius: 8px; font-size: 14px; }
+    </style>
+</head>
+<body>
+    <div class="status-bar"><div id="time">9:41</div><div>📶 📡 🔋</div></div>
+    <div class="header">
+        <div class="back-btn" onclick="window.location.href='home.html'">←</div>
+        <h1>Scan Item</h1>
+    </div>
+    <div class="content">
+        <div class="scanner-container">
+            <div class="camera-frame">
+                📷
+                <div class="scan-line"></div>
+            </div>
+            <div class="scan-instruction">Position barcode in frame</div>
+            <div class="scan-hint">Camera will scan automatically</div>
+        </div>
+        <button class="btn-primary" onclick="simulateScan()">Simulate Scan</button>
+        <button class="btn-secondary" onclick="window.location.href='home.html'">Cancel</button>
+        
+        <div class="recent-scans">
+            <div class="section-title">Recent Scans</div>
+            <div class="scan-item">
+                <div class="scan-icon">🥬</div>
+                <div class="scan-info">
+                    <div class="scan-name">Fresh Lettuce</div>
+                    <div class="scan-time">Scanned 2 hours ago</div>
+                </div>
+            </div>
+            <div class="scan-item">
+                <div class="scan-icon">🍅</div>
+                <div class="scan-info">
+                    <div class="scan-name">Cherry Tomatoes</div>
+                    <div class="scan-time">Scanned 5 hours ago</div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="modal" id="scanModal">
+        <div class="modal-content">
+            <div class="modal-icon">✅</div>
+            <div class="modal-title">Item Scanned!</div>
+            <div class="modal-text">Fresh Lettuce - 2.5kg</div>
+            <div class="form-group">
+                <label>Expiry Date</label>
+                <input type="date" id="expiryDate" value="2025-12-03">
+            </div>
+            <div class="form-group">
+                <label>Quantity</label>
+                <input type="text" value="2.5 kg" id="quantity">
+            </div>
+            <button class="btn-primary" onclick="saveItem()">Add to Inventory</button>
+            <button class="btn-secondary" onclick="closeModal()">Cancel</button>
+        </div>
+    </div>
+    
+    <script>
+        function updateTime() {
+            const now = new Date();
+            document.getElementById('time').textContent = now.getHours().toString().padStart(2,'0') + ':' + now.getMinutes().toString().padStart(2,'0');
+        }
+        updateTime();
+        setInterval(updateTime, 60000);
+        
+        function simulateScan() {
+            document.getElementById('scanModal').style.display = 'flex';
+            if (window.navigator.vibrate) window.navigator.vibrate([10, 100, 10]);
+        }
+        
+        function closeModal() {
+            document.getElementById('scanModal').style.display = 'none';
+        }
+        
+        function saveItem() {
+            if (window.navigator.vibrate) window.navigator.vibrate(10);
+            alert('✅ Item added to inventory!\n\nFresh Lettuce\n2.5kg\nExpires: Dec 3, 2025');
+            closeModal();
+            setTimeout(() => window.location.href = 'home.html', 1000);
+        }
+    </script>
+</body>
+</html>
